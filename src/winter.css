@@ -1,0 +1,159 @@
+:root[data-palette="winter"] {
+  --paper: #f2f6fb;
+  --panel: #fcfdff;
+  --surface: #fff;
+  --inset: #e9eff8;
+  --border: #dae4f1;
+  --border-strong: #becde0;
+  --border-input: #aebfd3;
+  --cover: #e2eaf5;
+  --hover: #dae6f5;
+  --selection: #d3e1f4;
+  --ink: #24364c;
+  --heading: #223952;
+  --secondary: #50647d;
+  --muted: #586b83;
+  --empty-heading: #49627f;
+  --placeholder: #657a95;
+  --accent: #345880;
+  --accent-soft: #e4edf9;
+  --button: #365d87;
+  --button-hover: #294a70;
+  --focus: #5079a6;
+  --today: #365d87;
+  --tag-ink: #344e71;
+  --goal-year: #dce9fb;
+  --goal-month: #eadaba;
+  --goal-year-track: #6e8bb1;
+  --goal-month-track: #977b4a;
+  --goal-ink: #263a50;
+  --shelf: #c0cfe4;
+  --shelf-edge: #758ba9;
+  --wood: #405a79;
+  --gradient-brown: #355479;
+  --gradient-purple: #4e5a82;
+}
+
+:root[data-theme="dark"][data-palette="winter"] {
+  --paper: #111c2b;
+  --panel: #1b2a3e;
+  --surface: #293e58;
+  --inset: #23354b;
+  --border: #30455e;
+  --border-strong: #405c79;
+  --border-input: #597799;
+  --cover: #2b405a;
+  --hover: #354d68;
+  --selection: #365373;
+  --ink: #e8eff9;
+  --heading: #f0f5fd;
+  --secondary: #c0d0e5;
+  --muted: #afc2da;
+  --empty-heading: #c9d9ee;
+  --placeholder: #a0b6d0;
+  --accent: #b9d9ff;
+  --accent-soft: #273e57;
+  --button: #41658e;
+  --button-hover: #355576;
+  --focus: #a7c8ef;
+  --today: #f1cf89;
+  --tag-ink: #c7dcf5;
+  --goal-year: #2e4968;
+  --goal-month: #544739;
+  --goal-year-track: #729bc9;
+  --goal-month-track: #ab9162;
+  --goal-ink: #f8eedc;
+  --progress-light: #f2d9a5;
+  --shelf: #3a4d68;
+  --shelf-edge: #263850;
+  --wood: #253650;
+  --gradient-brown: #253d5c;
+  --gradient-purple: #364767;
+}
+
+.winter-garland, .winter-banner { display: none; }
+
+[data-palette="winter"] .winter-garland {
+  position: absolute;
+  inset: auto 0 -14px;
+  height: 15px;
+  display: flex;
+  pointer-events: none;
+}
+
+.winter-garland-loop {
+  display: flex;
+  flex: 1;
+  justify-content: space-evenly;
+  border-top: 1px solid #7894b2;
+  border-radius: 0 0 50% 50%;
+  background: radial-gradient(ellipse 51% 100% at 50% 0, transparent 97%, #7894b2 98% 99%, transparent);
+}
+
+.winter-bulb {
+  width: 6px;
+  height: 9px;
+  margin-top: var(--drop);
+  border-radius: 2px 2px 50% 50%;
+  transform: rotate(var(--tilt));
+  background: currentColor;
+  box-shadow: 0 0 7px 1px currentColor;
+}
+.winter-bulb-gold { color: #dfac54; }
+.winter-bulb-ice { color: #7eb4e1; }
+.winter-bulb-rose { color: #bb93b5; }
+
+[data-palette="winter"] .winter-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 148px;
+  border: 1px solid #789abc;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 95% 100%, #8cbdde88, transparent 58%), linear-gradient(112deg, #162d48 20%, #375d83 67%, #719cbd);
+  color: #f5faff;
+}
+
+.winter-banner-copy { position: relative; padding: 22px 24px; max-width: 75%; }
+.winter-banner-copy h2 { font-family: Georgia, serif; font-size: clamp(24px, 4vw, 38px); line-height: 1.05; }
+.winter-banner-copy p { margin-top: 8px; font-size: .82rem; color: #deebfa; }
+.winter-window {
+  position: absolute;
+  inset: 0 0 0 56%;
+  background: linear-gradient(90deg, transparent 55%, #b9d9f54a 56%, transparent 57%), linear-gradient(transparent 63%, #b9d9f540 64%, transparent 65%);
+  mask-image: linear-gradient(90deg, transparent, #000 32%);
+}
+.winter-window span {
+  position: absolute;
+  color: #e3f5ff;
+  line-height: 1;
+  text-shadow: 0 0 11px #c9e9ff76;
+}
+.winter-window span:nth-child(1) { right: -15px; top: -38px; font-size: 144px; opacity: .6; }
+.winter-window span:nth-child(2) { right: 19%; bottom: -35px; font-size: 116px; opacity: .34; }
+.winter-window span:nth-child(3) { right: 43%; top: 13px; font-size: 30px; opacity: .6; }
+.winter-window span:nth-child(4) { right: 10%; bottom: 23px; font-size: 23px; opacity: .7; }
+.winter-window span:nth-child(5) { right: 57%; bottom: 19px; font-size: 15px; opacity: .55; }
+.winter-window span:nth-child(6) { right: 31%; top: 35px; font-size: 13px; opacity: .65; }
+
+[data-palette="winter"] .reading-celebration { background: radial-gradient(ellipse at 50% 55%, #466587, transparent 65%), #14243a; }
+.confetti .winter-celebration-flake {
+  height: auto;
+  width: auto;
+  color: #e4f5ff;
+  line-height: 1;
+  font-size: var(--flake-size);
+  animation-name: winter-flake-fall;
+}
+@keyframes winter-flake-fall {
+  to { transform: translate3d(var(--drift), 90dvh, 0) rotate(115deg); opacity: .1; }
+}
+
+@media (max-width: 520px) {
+  .winter-garland-loop:nth-child(n+3) { display: none; }
+  .winter-banner-copy { padding-inline: 17px; max-width: 80%; }
+  .winter-window { left: 59%; }
+  .winter-window span:nth-child(1) { font-size: 111px; right: -23px; top: -23px; }
+}

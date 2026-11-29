@@ -49,7 +49,9 @@ export function playFeedback(kind = 'tap') {
     lastSound = now;
   }
   try {
-    const notes = kind === 'complete' ? [523.25, 659.25, 783.99] : kind === 'tick' ? [620] : kind === 'page' ? [390, 520] : [480];
+    const winter = kind === 'complete' && document.documentElement.dataset.palette === 'winter';
+    const completionNotes = winter ? [783.99, 1046.5, 1318.51] : [523.25, 659.25, 783.99];
+    const notes = kind === 'complete' ? completionNotes : kind === 'tick' ? [620] : kind === 'page' ? [390, 520] : [480];
     notes.forEach((frequency, index) => {
       const start = context.currentTime + index * (kind === 'complete' ? 0.12 : 0.035);
       const duration = kind === 'complete' ? 0.42 : kind === 'tick' ? 0.035 : 0.085;
@@ -57,7 +59,7 @@ export function playFeedback(kind = 'tap') {
       const gain = context.createGain();
       oscillator.type = 'sine';
       oscillator.frequency.setValueAtTime(frequency, start);
-      oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.82, start + duration);
+      if (!winter) oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.82, start + duration);
       gain.gain.setValueAtTime(0, start);
       gain.gain.linearRampToValueAtTime(volume * (kind === 'tick' ? 0.12 : 0.25), start + 0.006);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);

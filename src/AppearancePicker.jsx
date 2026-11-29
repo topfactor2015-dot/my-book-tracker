@@ -4,6 +4,7 @@ import './appearance.css';
 import { FeedbackSettings } from './InteractionFeedback.jsx';
 
 const palettes = [
+  { id: 'winter', name: 'Зимняя библиотека', colors: ['#365d87', '#dfac54', '#f2f6fb'] },
   { id: 'beige', name: 'Тёплый беж', colors: ['#806047', '#c7b299', '#fcf9f2'] },
   { id: 'lilac', name: 'Сирень и графит', colors: ['#704b87', '#c9b5d5', '#f7f3ed'] },
   { id: 'burgundy', name: 'Бордо и пергамент', colors: ['#853d53', '#be9cab', '#faf3e7'] },

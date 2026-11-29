@@ -73,10 +73,11 @@ export function PageWheel({ book, mode, initial, onSelect, onClose }) {
 
 const confettiColors = ['#efbd47', '#fff4dd', '#8dc6df', '#d2856a'];
 export function ReadingCelebration({ book, onClose }) {
+  const winter = document.documentElement.dataset.palette === 'winter';
   useEffect(() => { playFeedback('complete'); }, []);
   const [coverFailed, setCoverFailed] = useState(false);
   return <ReadingDialog label="Книга прочитана" onClose={onClose} className="reading-celebration">
-    <div className="confetti" aria-hidden="true">{Array.from({ length: 70 }, (_, i) => <span key={i} style={{ left: `${i * 37 % 100}%`, background: confettiColors[i % confettiColors.length], '--fall-delay': `${(i % 19) * 0.055}s`, '--fall-time': `${1.65 + (i % 7) * 0.19}s`, '--drift': `${i * 19 % 160 - 80}px` }} />)}</div>
+    <div className="confetti" aria-hidden="true">{Array.from({ length: winter ? 30 : 70 }, (_, i) => <span key={i} className={winter ? 'winter-celebration-flake' : undefined} style={{ '--flake-size': `${10 + i % 13}px`, left: `${i * 37 % 100}%`, background: winter ? undefined : confettiColors[i % confettiColors.length], '--fall-delay': `${(i % 19) * 0.055}s`, '--fall-time': `${1.65 + (i % 7) * 0.19}s`, '--drift': `${i * 19 % 160 - 80}px` }}>{winter ? (i % 2 ? '❄︎' : '❅') : null}</span>)}</div>
     <button type="button" className="celebration-close" aria-label="Закрыть поздравление" onClick={onClose}><X size={23}/></button>
     <div className="celebration-content">
       <p>Последняя страница</p><h2>Поздравляем!</h2>

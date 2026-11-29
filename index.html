@@ -18,7 +18,7 @@
         document.documentElement.dataset.theme = localStorage.getItem('librimori_theme') === 'dark' ? 'dark' : 'light';
         document.documentElement.dataset.motion = localStorage.getItem('librimori_motion') === 'off' ? 'off' : 'on';
         const palette = localStorage.getItem('librimori_palette');
-        document.documentElement.dataset.palette = ['beige', 'lilac', 'burgundy'].includes(palette) ? palette : 'beige';
+        document.documentElement.dataset.palette = ['beige', 'lilac', 'burgundy', 'winter'].includes(palette) ? palette : 'beige';
       } catch {
         document.documentElement.dataset.theme = 'light';
       }

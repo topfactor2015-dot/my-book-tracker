@@ -6,6 +6,7 @@ import { pagesToLog, recordReadingProgress, getMonthlyReadingStats } from './rea
 import { Moon, Sun } from 'lucide-react';
 import './theme.css';
 import AppearancePicker from './AppearancePicker.jsx';
+import { WinterBanner, WinterGarland } from './WinterDecor.jsx';
 import { useInteractionFeedback } from './InteractionFeedback.jsx';
 import { playFeedback } from './feedback.js';
 import useLibraryStorage from './useLibraryStorage.js';
@@ -772,6 +773,7 @@ export default function App() {
       
       {/* Top Header */}
       <div className="bg-[var(--panel)] border-b border-[var(--border)] sticky top-0 z-30 shadow-sm backdrop-blur-md bg-opacity-95">
+        <WinterGarland />
         <div className="max-w-6xl mx-auto px-3 sm:px-4 flex justify-between items-center h-16">
           <div className="font-black text-lg sm:text-xl md:text-2xl text-[var(--accent)] tracking-tight flex items-center gap-1 sm:gap-2 cursor-pointer" onClick={() => setActiveTab('diary')}>
             <BookOpenIcon size={26} className="text-[var(--accent)] w-5 h-5 sm:w-[26px] sm:h-[26px]" />
@@ -843,6 +845,7 @@ export default function App() {
         {/* ================= DIARY TAB ================= */}
         {activeTab === 'diary' && (
           <div className="space-y-5 md:space-y-6">
+            <WinterBanner />
             <button type="button" onClick={() => setActiveTab('book-calendar')} className="flex w-full items-center justify-between gap-3 rounded-3xl border border-[var(--border)] bg-[var(--panel)] p-4 text-left hover:bg-[var(--inset)] md:p-5">
               <span><span className="block font-bold text-[var(--heading)]">Книжный календарь</span><span className="mt-1 block text-sm text-[var(--secondary)]">Обложки прочитанных книг по дням</span></span>
               <ChevronRightIcon className="shrink-0 text-[var(--accent)]" />
