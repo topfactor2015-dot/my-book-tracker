@@ -26,3 +26,36 @@
 .garden-growing{transform-origin:160px 180px;animation:garden-breathe 5s ease-in-out infinite}@keyframes garden-breathe{50%{transform:translateY(-3px)}}
 @media(max-width:600px){.garden-main{grid-template-columns:1fr}.garden-picture{padding:8px 14px 12px}.garden-art{max-width:220px;max-height:158px}.garden-content{padding:20px}.garden-content h2{font-size:23px}.garden-details{padding:18px}.garden-chapter-state{font-size:9px}.garden-primary{width:100%}}
 @media(prefers-reduced-motion:reduce){.garden-growing{animation:none}.reading-garden progress::-webkit-progress-value{transition:none}}
+.keeper-home{padding:18px 16px 14px}
+.keeper-home h3{font: bold 21px Georgia,serif;color:var(--heading);margin-bottom:12px}
+.keeper-home>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.keeper-home button{padding:9px 2px;background:var(--inset);border:1px solid var(--border);border-radius:14px;font-weight:700;font-size:clamp(11px,3vw,15px);overflow-wrap:anywhere}
+.keeper-home small{display:block;color:var(--secondary);font-size:10px;font-weight:500}
+.keeper-home button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--heading)}
+.garden-picture.keeper-snow,.garden-picture.keeper-fly,.garden-picture.keeper-dragon{background:radial-gradient(ellipse at center,#4c738a,#17283c);overflow:hidden}
+.garden-picture.keeper-dragon{background:radial-gradient(ellipse at center,#769980,#233f3d)}
+.garden-picture.keeper-fly{background:radial-gradient(ellipse at center,#28595a,#102637)}
+.garden-picture:not(.keeper-pumpkin) .garden-revision{color:#f7e6bd;margin-top:12px}
+.garden-content h2,.keeper-memory{overflow-wrap:anywhere}
+.keeper-memory{color:var(--ink);padding:16px;max-height:40vh;overflow:auto;background:var(--inset);border-radius:16px}
+.keeper-seat{position:absolute;z-index:3;top:26%;left:52.63%;width:31.9%;filter:drop-shadow(0 3px 3px #24100a66);transform-origin:50% 90%}
+.personal-shelf .keeper-seat svg.garden-art{width:100%;height:auto;max-height:none;max-width:none;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.keeper-seat{animation:kArrive .52s cubic-bezier(.2,.8,.25,1)}
+.keeper-blink,.keeper-wave,.keeper-breathe,.keeper-nod,.keeper-read{transform-box:fill-box;transform-origin:center}
+.keeper-blink{animation:kBlink 4.7s infinite}
+.keeper-breathe{transform-origin:50% 100%;animation:kBreathe 5s ease-in-out infinite}
+.keeper-wave{transform-origin:0 100%;animation:kWave 6s ease-in-out infinite}
+.keeper-light{animation:kGlow 3.2s ease-in-out infinite}
+.keeper-flake{animation:kFall 7s linear infinite}
+.keeper-nod{transform-origin:50% 100%;animation:kNod 7s ease-in-out infinite}
+.keeper-float,.keeper-read{animation:kFloat 4s ease-in-out infinite}
+}
+@keyframes kArrive{from{transform:translateY(-28%) rotate(-9deg);opacity:0}70%{transform:translateY(2%) rotate(2deg)}}
+@keyframes kBlink{0%,44%,49%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+@keyframes kBreathe{50%{transform:rotate(2deg) scale(1.015,.973)}}
+@keyframes kWave{0%,65%,100%{transform:rotate(0)}74%,90%{transform:rotate(-21deg)}82%{transform:rotate(4deg)}}
+@keyframes kGlow{50%{opacity:.42}}
+@keyframes kFall{50%{transform:translate(8px,108px)}100%{transform:translate(-5px,218px);opacity:0}}
+@keyframes kNod{35%,60%{transform:translateY(4px) rotate(6deg)}}
+@keyframes kFloat{50%{transform:translateY(-4px)}}

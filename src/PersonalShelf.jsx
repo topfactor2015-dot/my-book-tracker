@@ -66,7 +66,7 @@ function Binding({ item, coverUrl }) {
   </>;
 }
 
-function Bookcase({ canvas, layout, selection, scene, ready, report, selected, select, move, arrivingId, onArrived }) {
+function Bookcase({ keeper: Keeper, garden, canvas, layout, selection, scene, ready, report, selected, select, move, arrivingId, onArrived }) {
   const drag = useRef(null);
   const [target, setTarget] = useState(-1);
   const stage = useRef(null);
@@ -136,7 +136,7 @@ function Bookcase({ canvas, layout, selection, scene, ready, report, selected, s
   }
   const pct = n => (100 * n / SIZE) + '%';
   return <div className="shelf-stage" ref={stage}>
-    <canvas ref={canvas} width={SIZE} height={SIZE} aria-hidden="true"/>
+    {Keeper && <Keeper garden={garden}/>}<canvas ref={canvas} width={SIZE} height={SIZE} aria-hidden="true"/>
     {ready === 'error' && <p role="alert">Фон не загрузился. Переключите оформление или обновите страницу.</p>}
     {ready === 'ready' && layout.map(({ x, y, w, h, book }, i) =>
       <button key={selection[i].id} data-shelf-index={i} className="shelf-hit" aria-pressed={selected === i}
@@ -150,24 +150,34 @@ function Bookcase({ canvas, layout, selection, scene, ready, report, selected, s
   </div>;
 }
 
-export default function PersonalShelf({ books, shelf, onChange, onNew, onOpen, arrivingId, onArrived }) {
+export default function PersonalShelf({ keeper, garden, books, shelf, onChange, onNew, onOpen, arrivingId, onArrived }) {
   const [dialog, setDialog] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [ready, report] = useState('loading');
   const canvas = useRef(null);
   const [postcard, setPostcard] = useState(null);
   const selection = useMemo(() => shelfBooks(shelf, books), [shelf.ids, books]);
-  const layout = useMemo(() => layoutBooks(shelfLabels(selection)), [selection]);
+  const layout = useMemo(() => layoutBooks(shelfLabels(selection), !!keeper), [selection, keeper]);
   const ids = selection.map(book => book.id);
   const index = ids.indexOf(selectedId);
   const selected = selection[index];
   const count = ids.length;
   const close = () => { setDialog(''); setPostcard(null); };
-  const preview = () => {
+  const preview = async () => {
     // User-provided covers may be private photos or cross-origin. Draw a clean, offline-only edition.
     const picture = document.createElement('canvas');
     picture.width = picture.height = SIZE;
     drawShelf(picture, canvas.current, layout);
+    const art = canvas.current.parentElement.querySelector('.keeper-seat svg');
+    if(art){
+      const sprite = art.cloneNode(true);
+      sprite.setAttribute('xmlns','http://www.w3.org/2000/svg');
+      sprite.setAttribute('width','640'); sprite.setAttribute('height','460');
+      const img=new Image();
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(sprite));
+      await img.decode();
+      picture.getContext('2d').drawImage(img, 660, 326, 400, 288);
+    }
     setPostcard(picture);
     setDialog('share');
   };
@@ -185,7 +195,7 @@ export default function PersonalShelf({ books, shelf, onChange, onNew, onOpen, a
       </button>
       <span>{count} из {SHELF_LIMIT}</span>
     </header>
-    <Bookcase {...{ canvas, layout, selection, ready, report, select, move, arrivingId, onArrived }} scene={shelf.scene} selected={index}/>
+    <Bookcase {...{ keeper, garden, canvas, layout, selection, ready, report, select, move, arrivingId, onArrived }} scene={shelf.scene} selected={index}/>
     <div className="shelf-tools">
       <div className="shelf-choices" role="group" aria-label="Оформление полки">
         <button aria-pressed={shelf.scene === 'oak'} onClick={() => save({ scene: 'oak' })}><Sun/> Тёплый дуб</button>

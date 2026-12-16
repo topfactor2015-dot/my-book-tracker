@@ -12,7 +12,7 @@ function seedOf(text) {
   return n;
 }
 
-export function layoutBooks(labels) {
+export function layoutBooks(labels, occupied = false) {
   const split = rowSplit(labels.length);
   const items = [];
   for (const [level, row] of [labels.slice(0, split), labels.slice(split)].entries()) {
@@ -21,7 +21,7 @@ export function layoutBooks(labels) {
       return front ? 285 : 81 + Math.round(book.pages / 18);
     });
     const total = widths.reduce((a, b) => a + b, 0);
-    const scale = Math.min(1, (level ? 790 : 817) / total);
+    const scale = Math.min(1, (level ? 790 : occupied ? 698 : 817) / total);
     let x = level ? 1210 - Math.round(total * scale) : 44;
     row.forEach((book, i) => {
       const seed = seedOf(book.title + book.author);

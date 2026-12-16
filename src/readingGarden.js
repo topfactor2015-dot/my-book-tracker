@@ -14,8 +14,25 @@ const validDay = value => {
 };
 
 export function validateGarden(garden) {
+  if(garden==null)return;
+  checkRecord(garden,'pumpkin');
+  const extra=garden.friends??{};
+  if(typeof extra!=='object'||Array.isArray(extra))throw Error('Ошибка коллекции');
+  for(const [id,rec] of Object.entries(extra)){
+    if(!['snow','dragon','fly'].includes(id)||!rec)throw Error('Неизвестный хранитель');
+    checkRecord(rec,id);
+  }
+  for(const key of ['resident','current']){
+    const id=garden[key];
+    if(id!=null && id!=='pumpkin' && !Object.hasOwn(extra,id))throw Error('Неизвестный хранитель');
+  }
+}
+function checkRecord(garden,id) {
+  const m=garden.memory;
+  if(m!=null && (!validDay(m.day)||!Number.isSafeInteger(m.pages)||!Number.isSafeInteger(m.days)||!Array.isArray(m.titles)||m.titles.some(t=>typeof t!=='string')))throw Error('Ошибка истории');
+
   if (garden == null) return;
-  if (typeof garden !== 'object' || Array.isArray(garden) || garden.version !== 1 || garden.character !== 'pumpkin' ||
+  if (typeof garden !== 'object' || Array.isArray(garden) || garden.version !== 1 || garden.character !== id ||
     typeof garden.plantedAt !== 'string' || !Number.isFinite(Date.parse(garden.plantedAt)) || !validDay(garden.plantedDay) ||
     typeof garden.name !== 'string' || !garden.name.trim() || garden.name.length > 24 ||
     !Array.isArray(garden.baseline) || !garden.baseline.every(row => Array.isArray(row) && row.length === 3 &&
@@ -51,22 +68,35 @@ export function plantGarden(books, day, now = new Date()) {
   };
 }
 
-export function getGardenProgress(garden, books, today) {
-  validateGarden(garden);
+export function getGardenProgress(garden, books, today, stages = GARDEN_STAGES) {
+  if(stages===GARDEN_STAGES)validateGarden(garden);
   if (!garden || !validDay(today)) return null;
   const baseline = new Map(garden.baseline.map(([id, day, pages]) => [JSON.stringify([id, day]), pages]));
   const days = new Set();
+  const ids=new Set(), events=[];
   let pages = 0;
   readingLedger(books).forEach(([id, day, count]) => {
     if (day < garden.plantedDay || day > today) return;
     const added = Math.max(0, count - (baseline.get(JSON.stringify([id, day])) || 0));
-    if (added) { pages += added; days.add(day); }
+    if (added) { events.push({id,day,added}); pages += added; days.add(day); }
   });
   let stageIndex = 0;
-  GARDEN_STAGES.forEach((stage, index) => {
+  stages.forEach((stage, index) => {
     if (pages >= stage.pages && days.size >= stage.days) stageIndex = index;
   });
-  const next = GARDEN_STAGES[stageIndex + 1] || null;
-  return { pages, days: days.size, stageIndex, stage: GARDEN_STAGES[stageIndex], next,
-    percent: next ? Math.min(100, Math.round(Math.min(pages / next.pages, days.size / next.days) * 100)) : 100 };
+  const next = stages[stageIndex + 1] || null;
+  let memory=null;
+  if(!next){
+    let total=0;
+    const dates=new Set();
+    for(const e of events.sort((a,b)=>a.day.localeCompare(b.day))){
+      total+=e.added; dates.add(e.day); ids.add(e.id);
+      if(total>=stages.at(-1).pages && dates.size>=stages.at(-1).days){
+        memory={day:e.day,pages:total,days:dates.size,titles:books.filter(b=>ids.has(String(b.id))).map(b=>String(b.title))};
+        break;
+      }
+    }
+  }
+  return { pages, days: days.size, stageIndex, stage: stages[stageIndex], next, ...(memory?{memory}:{}),
+    percent: next ? Math.min(100, Math.round(Math.min(pages / next.pages, next.days ? days.size / next.days : 1) * 100)) : 100 };
 }

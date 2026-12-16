@@ -22,7 +22,7 @@ import { PageWheel, ReadingCelebration } from './ReadingDialogs.jsx';
 import StarRating from './StarRating.jsx';
 import DiaryBookCard from './DiaryBookCard.jsx';
 import { returnBookToWishlist } from './returnToWishlist.js';
-import { plantGarden } from './readingGarden.js';
+import { KeeperShelf } from './ReadingGarden.jsx';
 
 const PlusIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 20} height={props.size || 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
 const SearchIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 18} height={props.size || 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>;
@@ -899,7 +899,7 @@ export default function App() {
               <ChevronRightIcon className="shrink-0 text-[var(--accent)]" />
             </button>
             <MonthlyPlans books={books} plans={monthlyPlans} onChange={setMonthlyPlans} onOpenBook={book => { setCurrentBook(book); setIsModalOpen(true); }} />
-            <ReadingGarden key={garden?.plantedAt || 'not-planted'} garden={garden} books={books} today={getMoscowDateString(0)} onPlant={() => setGarden(plantGarden(books, getMoscowDateString(0)))} onRename={name => setGarden(previous => previous ? { ...previous, name } : previous)} />
+            <ReadingGarden key={garden?.plantedAt || 'not-planted'} garden={garden} books={books} today={getMoscowDateString(0)} save={setGarden} openShelf={showPersonalShelf} />
             
             {/* Reading Streak & Motivation Banner */}
             <div className="bg-[var(--panel)] border border-[var(--border)] p-4 md:p-5 rounded-3xl shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -1317,7 +1317,7 @@ export default function App() {
               </button>
             </div>
             {viewMode === 'personal' ? (
-              <PersonalShelf books={books} shelf={shelf} onChange={setShelf} onNew={() => openNewBookModal()}
+              <PersonalShelf keeper={garden?.resident ? KeeperShelf : null} garden={garden} books={books} shelf={shelf} onChange={setShelf} onNew={() => openNewBookModal()}
                 arrivingId={arrivingId} onArrived={clearArrival}
                 onOpen={book => { setCurrentBook(book); setIsModalOpen(true); }}/>
             ) : <>
