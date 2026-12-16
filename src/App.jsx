@@ -3,7 +3,9 @@ import IsbnLookup from './IsbnLookup.jsx';
 import SnapshotPanel, { useLibrarySnapshots } from './SnapshotPanel.jsx';
 import { downloadLibrary, libraryFilename, saveSnapshot, validateLibrary } from './snapshots.js';
 import { pagesToLog, recordReadingProgress, getMonthlyReadingStats } from './readingProgress.js';
-import { Moon, Sun } from 'lucide-react';
+import { Library, Moon, Sun } from 'lucide-react';
+import PersonalShelf from './PersonalShelf.jsx';
+import { DEFAULT_SHELF, SHELF_LIMIT, shelfBooks } from './personalShelf.js';
 import './theme.css';
 import AppearancePicker from './AppearancePicker.jsx';
 import { WinterBanner, WinterGarland } from './WinterDecor.jsx';
@@ -164,18 +166,30 @@ export default function App() {
   }, [theme]);
 
   const [activeTab, setActiveTab] = useState('diary'); // 'diary' | 'library' | 'analytics' | 'roulette' | 'tournament' | 'livelib'
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'shelf'
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'shelf' | 'personal'
+  useEffect(() => { window.scrollTo(0, 0); }, [activeTab, viewMode]);
   const [statViewType, setStatViewType] = useState('months'); // 'months' | 'genres' | 'formats' | 'activity'
   
   const { data: storedLibrary, update: updateLibrary, status: storageStatus, retry: retryStorage } = useLibraryStorage(normalizeBookAuthors);
-  const { books, goals, manualStreakBonus, garden = null, monthlyPlans = {} } = storedLibrary;
+  const { books, goals, manualStreakBonus, garden = null, monthlyPlans = {}, personalShelf = null } = storedLibrary;
+  const shelf = personalShelf ?? DEFAULT_SHELF;
+  const setShelf = value => updateLibrary('personalShelf', value);
+  const shelfIds = useMemo(() => shelfBooks(shelf, books).map(book => book.id), [shelf, books]);
+  const showPersonalShelf = () => { setViewMode('personal'); setActiveTab('library'); };
+  const [arrivingId, setArrivingId] = useState(null);
+  const clearArrival = React.useCallback(() => setArrivingId(null), []);
+  const putOnShelf = id => {
+    if (shelfIds.length >= SHELF_LIMIT || shelfIds.includes(id)) return;
+    setShelf({ ...shelf, ids: [id, ...shelfIds] });
+    setArrivingId(id);
+  };
   const setBooks = value => updateLibrary('books', value);
   const setMonthlyPlans = value => updateLibrary('monthlyPlans', previous => typeof value === 'function' ? value(previous || {}) : value);
   const setGoals = value => updateLibrary('goals', value);
   const setManualStreakBonus = value => updateLibrary('manualStreakBonus', value);
   const setGarden = value => updateLibrary('garden', value);
 
-  const snapshotData = useMemo(() => ({ books, goals, manualStreakBonus, garden, monthlyPlans }), [books, goals, manualStreakBonus, garden, monthlyPlans]);
+  const snapshotData = useMemo(() => ({ books, goals, manualStreakBonus, garden, monthlyPlans, personalShelf }), [books, goals, manualStreakBonus, garden, monthlyPlans, personalShelf]);
   const libraryRef = useRef(snapshotData);
   libraryRef.current = snapshotData;
   const snapshotError = useLibrarySnapshots(snapshotData, storageStatus.ready);
@@ -554,6 +568,7 @@ export default function App() {
       setBooks(prev => prev.map(b => b.id === updatedBook.id ? updatedBook : b));
     } else {
       setBooks(prev => [...prev, updatedBook]);
+      if (activeTab === 'library' && viewMode === 'personal') putOnShelf(updatedBook.id);
     }
     setIsModalOpen(false);
     if (existingBook && existingBook.status !== 'read' && updatedBook.status === 'read') setCelebratedBook(updatedBook);
@@ -584,6 +599,7 @@ export default function App() {
       type: 'confirm',
       onSubmit: () => {
         setBooks(books.filter(b => b.id !== id));
+        if (shelf.ids.includes(id)) setShelf({ ...shelf, ids: shelfIds.filter(item => item !== id) });
         setIsModalOpen(false);
         setCustomModal(null);
       }
@@ -675,6 +691,7 @@ export default function App() {
     if (data.manualStreakBonus != null) setManualStreakBonus(data.manualStreakBonus);
     setGarden(data.garden ?? null);
     setMonthlyPlans(data.monthlyPlans ?? {});
+    setShelf(data.personalShelf ?? null);
   };
 
   const importBackup = async (e) => {
@@ -1257,6 +1274,22 @@ export default function App() {
         {activeTab === 'library' && (
           <div className="space-y-4">
             
+            <div className="library-modes" role="group" aria-label="Вид библиотеки">
+              <button onClick={() => setViewMode('grid')} title="Сетка обложек" aria-pressed={viewMode === 'grid'}>
+                <GridIcon size={16}/> Обложки
+              </button>
+              <button onClick={() => setViewMode('shelf')} title="Книжная полка" aria-pressed={viewMode === 'shelf'}>
+                <LayersBoxIcon size={16}/> Корешки
+              </button>
+              <button onClick={() => setViewMode('personal')} aria-pressed={viewMode === 'personal'}>
+                <Library size={17}/> Моя полка
+              </button>
+            </div>
+            {viewMode === 'personal' ? (
+              <PersonalShelf books={books} shelf={shelf} onChange={setShelf} onNew={() => openNewBookModal()}
+                arrivingId={arrivingId} onArrived={clearArrival}
+                onOpen={book => { setCurrentBook(book); setIsModalOpen(true); }}/>
+            ) : <>
             {/* Library Status Badges with Book Counts */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
               {[
@@ -1300,14 +1333,6 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="flex bg-[var(--inset)] rounded-2xl p-1 border border-[var(--border-strong)]">
-                  <button onClick={() => setViewMode('grid')} title="Сетка обложек" className={`p-2 rounded-xl transition-all ${viewMode === 'grid' ? 'bg-[var(--surface)] text-[var(--accent)] shadow-sm' : 'text-[var(--secondary)]'}`}>
-                    <GridIcon size={16} />
-                  </button>
-                  <button onClick={() => setViewMode('shelf')} title="Книжная полка" className={`p-2 rounded-xl transition-all ${viewMode === 'shelf' ? 'bg-[var(--surface)] text-[var(--accent)] shadow-sm' : 'text-[var(--secondary)]'}`}>
-                    <LayersBoxIcon size={16} />
-                  </button>
-                </div>
               </div>
 
               {/* Genre and Author Dropdowns */}
@@ -1493,6 +1518,7 @@ export default function App() {
                 )}
               </div>
             )}
+            </>}
           </div>
         )}
 
@@ -1956,7 +1982,7 @@ export default function App() {
           <div className="bg-[var(--panel)] rounded-[2.5rem] shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto relative z-10 flex flex-col border border-[var(--border)]">
             
             <div className="flex justify-between items-center p-4 sm:p-5 border-b border-[var(--border)] sticky top-0 bg-[var(--panel)]/95 backdrop-blur-md z-20">
-              <h2 className="text-lg sm:text-xl font-black text-[var(--heading)]">{currentBook.id.toString().length > 10 ? 'Новая книга' : 'Редактирование'}</h2>
+              <h2 className="text-lg sm:text-xl font-black text-[var(--heading)]">{books.some(book => book.id === currentBook.id) ? 'Редактирование' : 'Новая книга'}</h2>
               <button onClick={() => setIsModalOpen(false)} className="bg-[var(--border)] hover:bg-[var(--hover)] p-2 rounded-full text-[var(--secondary)] transition-colors"><XIcon size={18}/></button>
             </div>
 
@@ -2171,7 +2197,12 @@ export default function App() {
           if (logPageMode[id] === 'delta') setLogMinutesInput(prev => ({ ...prev, [id]: Math.round(value * 1.5) }));
           setPageWheelBookId(null);
         }} />}
-      {celebratedBook && <ReadingCelebration book={celebratedBook} onClose={() => setCelebratedBook(null)} />}
+      {celebratedBook && <ReadingCelebration book={celebratedBook} onClose={() => setCelebratedBook(null)}
+        onShelf={shelfIds.length < SHELF_LIMIT && !shelfIds.includes(celebratedBook.id) ? () => {
+          putOnShelf(celebratedBook.id);
+          setCelebratedBook(null);
+          showPersonalShelf();
+        } : null} />}
 
       {/* Custom Modal Dialog */}
       {customModal && (

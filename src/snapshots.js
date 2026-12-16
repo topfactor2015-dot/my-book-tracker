@@ -1,3 +1,4 @@
+import { validateShelf } from './personalShelf.js';
 import { validateMonthlyPlans } from './monthlyPlans.js';
 import { validateGarden } from './readingGarden.js';
 
@@ -16,6 +17,7 @@ export function validateLibrary(data) {
   if (data.manualStreakBonus != null && !Number.isFinite(data.manualStreakBonus)) {
     throw new Error('В файле некорректная серия чтения.');
   }
+  validateShelf(data.personalShelf);
   validateGarden(data.garden);
   validateMonthlyPlans(data.monthlyPlans);
   return data;
@@ -33,7 +35,7 @@ export function planSnapshot(records, data, kind = 'daily', now = new Date()) {
     if (records.some(item => item.kind === 'daily' && item.day === day)) return null;
     const previous = sorted[0];
     if (previous && JSON.stringify(previous.data) === JSON.stringify(data)) return null;
-    if (!previous && !data.books.length && !data.goals.yearly && !data.goals.monthly && !data.manualStreakBonus && !data.garden && !Object.keys(data.monthlyPlans || {}).length) return null;
+    if (!previous && !data.books.length && !data.goals?.yearly && !data.goals?.monthly && !data.manualStreakBonus && !data.garden && !data.personalShelf && !Object.keys(data.monthlyPlans || {}).length) return null;
   }
   const createdAt = now.toISOString();
   const record = { id: `${kind}-${createdAt}-${Math.random().toString(36).slice(2)}`, kind, day, createdAt, data };

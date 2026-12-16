@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BookOpen, Check, Keyboard, X } from 'lucide-react';
+import { Check, Keyboard, Library, X } from 'lucide-react';
+import { shelfLabels } from './personalShelf.js';
+import { drawBinding, layoutBooks } from './shelfArt.js';
 import './readingDialogs.css';
 import { playFeedback } from './feedback.js';
 
@@ -72,7 +74,18 @@ export function PageWheel({ book, mode, initial, onSelect, onClose }) {
 }
 
 const confettiColors = ['#efbd47', '#fff4dd', '#8dc6df', '#d2856a'];
-export function ReadingCelebration({ book, onClose }) {
+function FinishedCover({ book }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const [item] = layoutBooks(shelfLabels([book]));
+    ref.current.width = item.w;
+    ref.current.height = item.h;
+    drawBinding(ref.current, item);
+  }, [book]);
+  return <canvas className="w-full h-full" ref={ref} aria-hidden="true"/>;
+}
+
+export function ReadingCelebration({ book, onClose, onShelf }) {
   const winter = document.documentElement.dataset.palette === 'winter';
   useEffect(() => { playFeedback('complete'); }, []);
   const [coverFailed, setCoverFailed] = useState(false);
@@ -81,9 +94,10 @@ export function ReadingCelebration({ book, onClose }) {
     <button type="button" className="celebration-close" aria-label="Закрыть поздравление" onClick={onClose}><X size={23}/></button>
     <div className="celebration-content">
       <p>Последняя страница</p><h2>Поздравляем!</h2>
-      <div className="celebration-cover">{book.coverUrl && !coverFailed ? <img src={book.coverUrl} alt="" onError={() => setCoverFailed(true)}/> : <BookOpen size={60}/>}</div>
+      <div className="celebration-cover">{book.coverUrl && !coverFailed ? <img src={book.coverUrl} alt="" onError={() => setCoverFailed(true)}/> : <FinishedCover book={book}/>}</div>
       <h3>{book.title}</h3>{book.author && <p>{book.author}</p>}
-      <button type="button" className="reading-confirm" onClick={onClose}><Check size={19}/> Готово</button>
+      {onShelf && <button type="button" className="reading-confirm" onClick={onShelf}><Library size={19}/> Поставить на мою полку</button>}
+      <button type="button" className={onShelf ? 'mt-2 min-h-11 inline-flex items-center gap-2 font-bold text-sm' : 'reading-confirm'} onClick={onClose}><Check size={19}/> Готово</button>
     </div>
   </ReadingDialog>;
 }
