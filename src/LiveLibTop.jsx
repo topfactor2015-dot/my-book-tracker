@@ -3,7 +3,7 @@ import { LIVE_LIB_TOP, findTopBook, isTopBookRead, normalizeTopText } from './li
 
 const statuses = { wishlist: 'Хочу прочитать', reading: 'Читаю', rereading: 'Перечитываю', read: 'Прочитано', dropped: 'Брошено' };
 
-export default function LiveLibTop({ books, onOpenBook }) {
+export default function LiveLibTop({ books, onOpenBook, shelfAction }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const entries = useMemo(() => LIVE_LIB_TOP.books.map(entry => ({ ...entry, book: findTopBook(entry, books) })), [books]);
@@ -22,7 +22,7 @@ export default function LiveLibTop({ books, onOpenBook }) {
           <div>
             <p className="text-xs font-bold text-[var(--accent)] mb-1">Читательский маршрут</p>
             <h1 id="livelib-title" className="text-2xl sm:text-3xl font-black text-[var(--heading)]">Топ-100 LiveLib</h1>
-            <p className="text-sm text-[var(--secondary)] mt-2">Знакомые книги и новые открытия — сколько уже на вашей полке?</p>
+            <p className="text-sm text-[var(--secondary)] mt-2">Нажмите «На полку», чтобы добавить книгу в подборку. Новые книги также попадут в виш-лист.</p>
           </div>
           <a href={LIVE_LIB_TOP.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-[var(--accent)] underline py-2">Рейтинг на LiveLib ↗</a>
         </div>
@@ -69,6 +69,7 @@ export default function LiveLibTop({ books, onOpenBook }) {
               </div>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => onOpenBook(entry)} aria-label={`${entry.book ? 'Открыть' : 'Добавить'}: ${entry.title}`} className="rounded-xl bg-[var(--button)] hover:bg-[var(--button-hover)] text-white px-3 py-2 text-xs font-bold">{entry.book ? 'Открыть в библиотеке' : '+ Хочу прочитать'}</button>
+                {shelfAction(entry.book, entry)}
                 {!entry.book && <button type="button" onClick={() => onOpenBook(entry, 'read')} aria-label={`Уже прочитано: ${entry.title}`} className="rounded-xl border border-[var(--border-strong)] text-[var(--accent)] hover:bg-[var(--inset)] px-3 py-2 text-xs font-bold">Уже прочитано</button>}
               </div>
             </div>

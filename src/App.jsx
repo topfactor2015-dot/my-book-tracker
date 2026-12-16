@@ -513,6 +513,37 @@ export default function App() {
     setIsModalOpen(true);
   };
 
+  const shelfAction = (book, entry = null) => {
+    const placed = book && shelfIds.includes(book.id);
+    const label = placed ? '✓ На полке' : '+ На полку';
+    const title = book?.title || entry?.title;
+    const add = event => {
+      event.stopPropagation();
+      if (placed) return showPersonalShelf();
+      if (shelfIds.length >= SHELF_LIMIT) {
+        setCustomModal({
+          title: 'На полке уже 12 книг. Открыть «Мою полку», чтобы освободить место?',
+          type: 'confirm', onSubmit: () => { setCustomModal(null); showPersonalShelf(); }
+        });
+        return;
+      }
+      const target = book || createTopBook(entry);
+      if (!book) {
+        while (books.some(item => item.id === target.id)) target.id++;
+        setBooks(previous => [...previous, target]);
+      }
+      putOnShelf(target.id);
+    };
+    return <button type="button" onClick={add}
+      aria-label={(placed ? 'Открыть мою полку — ' : 'На полку — ') + title}
+      title={placed ? 'Открыть мою полку' : 'Поставить на мою полку'}
+      className={'min-h-10 rounded-xl px-1 text-[11px] font-bold border border-[var(--border-strong)] ' +
+        (entry ? 'px-3 ' : 'w-full mt-1 ') +
+        (placed ? 'bg-[var(--success-soft)] text-[var(--success-ink)]' : 'bg-[var(--inset)] text-[var(--accent)] hover:bg-[var(--border)]')}>
+      {label}
+    </button>;
+  };
+
   const openTopBook = (entry, status = 'wishlist') => {
     imageRequest.current++;
     setImageBusy(false);
@@ -855,7 +886,7 @@ export default function App() {
         </div>}
         {snapshotError && <div role="alert" className="mb-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--paper)] p-3 text-sm text-[var(--danger-ink)]">{snapshotError} <button onClick={exportBackup} className="underline font-bold">Скачать бэкап</button></div>}
         
-        {activeTab === 'livelib' && <LiveLibTop books={books} onOpenBook={openTopBook} />}
+        {activeTab === 'livelib' && <LiveLibTop books={books} onOpenBook={openTopBook} shelfAction={shelfAction} />}
 
         {activeTab === 'book-calendar' && <BookCalendar books={books} today={getMoscowDateString(0)} dateKey={formatDateKey} onBack={() => setActiveTab('diary')} onOpenBook={book => { setCurrentBook(book); setIsModalOpen(true); }} />}
 
@@ -1391,9 +1422,8 @@ export default function App() {
                   const FormatIcon = FORMATS.find(f => f.id === book.format)?.icon || BookOpenIcon;
                   
                   return (
-                    <div 
-                      key={book.id} 
-                      onClick={() => { setCurrentBook(book); setIsModalOpen(true); }} 
+                    <div key={book.id} className="min-w-0">
+                    <div onClick={() => { setCurrentBook(book); setIsModalOpen(true); }} 
                       className="bg-[var(--panel)] border border-[var(--border)] rounded-2xl overflow-hidden hover:shadow-md transition-all cursor-pointer group flex flex-col aspect-[2/3] relative"
                     >
                       <div className="absolute top-1.5 right-1.5 z-10 flex flex-col gap-1">
@@ -1441,6 +1471,8 @@ export default function App() {
                           {book.status === 'read' && book.rating > 0 && <StarRating value={book.rating} />}
                         </div>
                       </div>
+                    </div>
+                    {shelfAction(book)}
                     </div>
                   );
                 })}
@@ -1499,6 +1531,7 @@ export default function App() {
                                 {book.status === 'read' ? (book.rating > 0 ? <StarRating value={book.rating} compact /> : '✓') : book.status === 'reading' ? '📖' : '📌'}
                               </div>
                             </div>
+                            {shelfAction(book)}
                           </div>
                         );
                       })}
