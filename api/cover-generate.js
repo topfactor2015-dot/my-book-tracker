@@ -38,8 +38,6 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           prompt: 'Vertical artwork for a book jacket, inspired by this title: "' + title.trim() +
             '". ' + styles[style] + '. No lettering, no typography, no logo. Main illustration in the middle.',
-          width: 512,
-          height: 768,
           steps: 4,
         }),
         signal: AbortSignal.timeout(24000),
@@ -51,7 +49,8 @@ export default async function handler(req, res) {
     }
     const result = await response.json();
     const image = result?.result?.image;
-    if (!response.ok || typeof image !== 'string' || image.length > 3_000_000) {
+    if (!response.ok) return res.status(502).json({ error: 'Cloudflare отклонил запрос.', providerStatus: response.status, providerCode: Number(result?.errors?.[0]?.code) || null });
+    if (typeof image !== 'string' || image.length > 3_000_000) {
       return res.status(502).json({ error: 'Не удалось создать обложку. Попробуйте позже.' });
     }
     return res.status(200).json({ image: 'data:image/jpeg;base64,' + image });
