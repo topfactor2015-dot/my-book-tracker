@@ -1,9 +1,10 @@
+import { starterBooks } from './starter.js';
 import { useEffect, useRef, useState } from 'react';
 import { createLibraryStorage } from './libraryStorage.js';
 
 const initial = { books: [], goals: { yearly: 0, monthly: 0 }, manualStreakBonus: 0, garden: null, monthlyPlans: {} };
 export default function useLibraryStorage(normalizeBooks) {
-  const [repository] = useState(() => createLibraryStorage());
+  const [repository] = useState(() => createLibraryStorage({ starterBooks }));
   const [data, setData] = useState(initial);
   const [status, setStatus] = useState({ ready: false, error: '', saving: false, backend: '' });
   const saved = useRef('');

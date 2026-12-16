@@ -1,0 +1,13 @@
+.welcome-books{padding:18px 0 12px;border:1px solid var(--border);background:var(--panel);border-radius:24px;color:var(--ink);overflow:hidden}
+.welcome-top,.welcome-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 18px}
+.welcome-top h2{color:var(--heading);font:bold clamp(20px,5vw,27px) Georgia,serif}
+.welcome-books p{margin:4px 18px 0;font-size:13px;line-height:1.45;color:var(--secondary)}
+.welcome-top button{color:var(--accent);font-size:13px;font-weight:700;min-height:36px}
+.welcome-strip{overflow-x:auto;display:flex;gap:13px;padding:15px 18px 20px;scroll-snap-type:x proximity;scroll-padding-left:18px;scrollbar-width:thin}
+.welcome-strip button{flex:none;width:clamp(105px,29vw,145px);scroll-snap-align:start;box-shadow:0 6px 12px #23170536;border-radius:4px 9px 9px 4px;overflow:hidden}
+.welcome-strip button:active{transform:translateY(2px)}
+.welcome-strip img{display:block;width:100%;height:auto;aspect-ratio:2/3}
+.welcome-bottom{color:var(--secondary);font-size:12px}
+.welcome-bottom button{min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.welcome-books.compact{padding:12px 0 5px}
+.welcome-books.compact h2{font-size:18px}

@@ -130,15 +130,21 @@ export function createLibraryStorage(options = {}) {
           rememberBackend();
           return { ...current, backend };
         }
-        const legacy = readLegacyLibrary(getStorage());
+        const local = getStorage();
+        const legacy = readLegacyLibrary(local);
+        // An explicitly empty library is an existing library too.
+        const firstRun = options.starterBooks && [LIBRARY_KEY, BACKEND_KEY, 'warm_readingTrackerBooks_v21',
+          'warm_readingTrackerGoals_v21', 'warm_readingTrackerStreakBonus_v21'].every(key => local.getItem(key) === null);
+        const seed = firstRun ? { ...emptyLibrary(), books: options.starterBooks() } : null;
         if (backend === 'localStorage') {
           localBaseline = JSON.stringify(legacy);
           expectedRevision = legacy.revision;
+          if (seed) return { ...await commit(seed), backend };
           // Do not duplicate the old, potentially full localStorage on startup.
           return { ...legacy, backend };
         }
         expectedRevision = null;
-        const migrated = await commit(legacy.data || emptyLibrary());
+        const migrated = await commit(seed || legacy.data || emptyLibrary());
         return { ...migrated, backend };
       })();
       return initialPromise;

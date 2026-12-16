@@ -1,3 +1,5 @@
+import Welcome from './Welcome.jsx';
+import { removableBooks } from './starter.js';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import IsbnLookup from './IsbnLookup.jsx';
 import SnapshotPanel, { useLibrarySnapshots } from './SnapshotPanel.jsx';
@@ -196,6 +198,18 @@ export default function App() {
     setArrivingId(id);
   };
   const setBooks = value => updateLibrary('books', value);
+  const suggestions=useMemo(()=>removableBooks(books,shelfIds,monthlyPlans),[books,pages,monthlyPlans]);
+  const clearSuggestions=()=>setCustomModal({
+    type:'confirm',title:'Убрать книги из стартовой подборки ('+suggestions.length+')? Ваши книги, изменения, планы и книги на полках сохранятся.',
+    onSubmit:()=>{
+      const remove=new Set(suggestions.map(b=>b.id));
+      setBooks(prev=>prev.filter(b=>!remove.has(b.id)));
+      setCustomModal(null);
+    }
+  });
+  const welcome=<Welcome items={suggestions} onClear={clearSuggestions}
+    onOpen={book=>{setCurrentBook({...book,status:'reading'});setIsModalOpen(true)}}
+    onAll={()=>{setFilter('all');setGenreFilter('all');setAuthorFilter('all');setSeriesFilter('all');setSearchQuery('');setViewMode('grid');setActiveTab('library')}}/>;
   const setMonthlyPlans = value => updateLibrary('monthlyPlans', previous => typeof value === 'function' ? value(previous || {}) : value);
   const setGoals = value => updateLibrary('goals', value);
   const setManualStreakBonus = value => updateLibrary('manualStreakBonus', value);
@@ -582,6 +596,7 @@ export default function App() {
     if (!currentBook.title || imageBusy) return;
     
     let updatedBook = { ...currentBook, author: canonicalAuthor(currentBook.author) };
+    delete updatedBook.starter;
     const todayStr = getMoscowDateString(0);
     const existingBook = books.find(b => b.id === updatedBook.id);
     
@@ -898,6 +913,7 @@ export default function App() {
         {/* ================= DIARY TAB ================= */}
         {activeTab === 'diary' && (
           <div className="space-y-5 md:space-y-6">
+            {!books.some(b=>['reading','rereading'].includes(b.status)) && welcome}
             <WinterBanner />
             <button type="button" onClick={() => setActiveTab('book-calendar')} className="flex w-full items-center justify-between gap-3 rounded-3xl border border-[var(--border)] bg-[var(--panel)] p-4 text-left hover:bg-[var(--inset)] md:p-5">
               <span><span className="block font-bold text-[var(--heading)]">Книжный календарь</span><span className="mt-1 block text-sm text-[var(--secondary)]">Обложки прочитанных книг по дням</span></span>
@@ -1310,6 +1326,7 @@ export default function App() {
         {activeTab === 'library' && (
           <div className="space-y-4">
             
+            {viewMode!=='personal'&&<Welcome compact items={suggestions} onClear={clearSuggestions}/>}
             <div className="library-modes" role="group" aria-label="Вид библиотеки">
               <button onClick={() => setViewMode('grid')} title="Сетка обложек" aria-pressed={viewMode === 'grid'}>
                 <GridIcon size={16}/> Обложки
