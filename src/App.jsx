@@ -5,7 +5,7 @@ import { downloadLibrary, libraryFilename, saveSnapshot, validateLibrary } from 
 import { pagesToLog, recordReadingProgress, getMonthlyReadingStats } from './readingProgress.js';
 import { Library, Moon, Sun } from 'lucide-react';
 import PersonalShelf from './PersonalShelf.jsx';
-import { DEFAULT_SHELF, SHELF_LIMIT, shelfBooks } from './personalShelf.js';
+import { DEFAULT_SHELF, SHELF_LIMIT, shelfPages, collectPages, blankPage } from './personalShelf.js';
 import './theme.css';
 import AppearancePicker from './AppearancePicker.jsx';
 import { WinterBanner, WinterGarland } from './WinterDecor.jsx';
@@ -174,13 +174,25 @@ export default function App() {
   const { books, goals, manualStreakBonus, garden = null, monthlyPlans = {}, personalShelf = null } = storedLibrary;
   const shelf = personalShelf ?? DEFAULT_SHELF;
   const setShelf = value => updateLibrary('personalShelf', value);
-  const shelfIds = useMemo(() => shelfBooks(shelf, books).map(book => book.id), [shelf, books]);
+  const pages = useMemo(()=>shelfPages(shelf,books),[shelf,books]);
+  const shelfIds = pages.flatMap(item=>item.ids);
+  const [pageNo,goPage]=useState(0);
+  const page=Math.min(pageNo,pages.length-1);
+  const createPage=()=>{
+    setShelf(collectPages([...pages,blankPage(pages)]));
+    goPage(pages.length);
+  };
   const showPersonalShelf = () => { setViewMode('personal'); setActiveTab('library'); };
   const [arrivingId, setArrivingId] = useState(null);
   const clearArrival = React.useCallback(() => setArrivingId(null), []);
   const putOnShelf = id => {
-    if (shelfIds.length >= SHELF_LIMIT || shelfIds.includes(id)) return;
-    setShelf({ ...shelf, ids: [id, ...shelfIds] });
+    if(shelfIds.includes(id))return;
+    const updated=pages.slice();
+    let dest=pages[page].ids.length<SHELF_LIMIT?page:pages.findIndex(item=>item.ids.length<SHELF_LIMIT);
+    if(dest<0){dest=pages.length;updated.push(blankPage(pages))}
+    updated[dest]={...updated[dest],ids:[id,...updated[dest].ids]};
+    setShelf(collectPages(updated));
+    goPage(dest);
     setArrivingId(id);
   };
   const setBooks = value => updateLibrary('books', value);
@@ -519,14 +531,7 @@ export default function App() {
     const title = book?.title || entry?.title;
     const add = event => {
       event.stopPropagation();
-      if (placed) return showPersonalShelf();
-      if (shelfIds.length >= SHELF_LIMIT) {
-        setCustomModal({
-          title: 'На полке уже 12 книг. Открыть «Мою полку», чтобы освободить место?',
-          type: 'confirm', onSubmit: () => { setCustomModal(null); showPersonalShelf(); }
-        });
-        return;
-      }
+      if(placed){goPage(pages.findIndex(item=>item.ids.includes(book.id)));return showPersonalShelf()}
       const target = book || createTopBook(entry);
       if (!book) {
         while (books.some(item => item.id === target.id)) target.id++;
@@ -630,7 +635,7 @@ export default function App() {
       type: 'confirm',
       onSubmit: () => {
         setBooks(books.filter(b => b.id !== id));
-        if (shelf.ids.includes(id)) setShelf({ ...shelf, ids: shelfIds.filter(item => item !== id) });
+        if(shelfIds.includes(id))setShelf(collectPages(pages.map(item=>({...item,ids:item.ids.filter(key=>key!==id)}))));
         setIsModalOpen(false);
         setCustomModal(null);
       }
@@ -722,7 +727,7 @@ export default function App() {
     if (data.manualStreakBonus != null) setManualStreakBonus(data.manualStreakBonus);
     setGarden(data.garden ?? null);
     setMonthlyPlans(data.monthlyPlans ?? {});
-    setShelf(data.personalShelf ?? null);
+    setShelf(data.personalShelf ?? null); goPage(0);
   };
 
   const importBackup = async (e) => {
@@ -1317,7 +1322,7 @@ export default function App() {
               </button>
             </div>
             {viewMode === 'personal' ? (
-              <PersonalShelf keeper={garden?.resident ? KeeperShelf : null} garden={garden} books={books} shelf={shelf} onChange={setShelf} onNew={() => openNewBookModal()}
+              <PersonalShelf key={page} {...{pages,page,createPage,goPage}} keeper={garden?.resident ? KeeperShelf : null} garden={garden} books={books} shelf={pages[page]} onChange={value=>setShelf(collectPages(pages.map((item,i)=>i===page?value:item)))} onNew={() => openNewBookModal()}
                 arrivingId={arrivingId} onArrived={clearArrival}
                 onOpen={book => { setCurrentBook(book); setIsModalOpen(true); }}/>
             ) : <>
@@ -2231,7 +2236,7 @@ export default function App() {
           setPageWheelBookId(null);
         }} />}
       {celebratedBook && <ReadingCelebration book={celebratedBook} onClose={() => setCelebratedBook(null)}
-        onShelf={shelfIds.length < SHELF_LIMIT && !shelfIds.includes(celebratedBook.id) ? () => {
+        onShelf={!shelfIds.includes(celebratedBook.id) ? () => {
           putOnShelf(celebratedBook.id);
           setCelebratedBook(null);
           showPersonalShelf();

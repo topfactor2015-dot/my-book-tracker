@@ -150,14 +150,17 @@ function Bookcase({ keeper: Keeper, garden, canvas, layout, selection, scene, re
   </div>;
 }
 
-export default function PersonalShelf({ keeper, garden, books, shelf, onChange, onNew, onOpen, arrivingId, onArrived }) {
+export default function PersonalShelf({ pages,page,createPage,goPage,keeper, garden, books, shelf, onChange, onNew, onOpen, arrivingId, onArrived }) {
   const [dialog, setDialog] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [ready, report] = useState('loading');
   const canvas = useRef(null);
   const [postcard, setPostcard] = useState(null);
+  const Group=keeper;
+  const group=(garden?.residents?.length||0)>1;
+  const elsewhere=new Set(pages.flatMap((item,i)=>i===page?[]:item.ids));
   const selection = useMemo(() => shelfBooks(shelf, books), [shelf.ids, books]);
-  const layout = useMemo(() => layoutBooks(shelfLabels(selection), !!keeper), [selection, keeper]);
+  const layout = useMemo(() => layoutBooks(shelfLabels(selection), !!keeper&&!group), [selection, keeper,group]);
   const ids = selection.map(book => book.id);
   const index = ids.indexOf(selectedId);
   const selected = selection[index];
@@ -168,15 +171,26 @@ export default function PersonalShelf({ keeper, garden, books, shelf, onChange, 
     const picture = document.createElement('canvas');
     picture.width = picture.height = SIZE;
     drawShelf(picture, canvas.current, layout);
-    const art = canvas.current.parentElement.querySelector('.keeper-seat svg');
-    if(art){
+    const arts=canvas.current.closest('.personal-shelf').querySelectorAll('.keeper-seat svg');
+    const ctx=picture.getContext('2d');
+    if(arts.length>1){
+      const copy=document.createElement('canvas');
+      copy.width=copy.height=SIZE;
+      copy.getContext('2d').drawImage(picture,0,0);
+      ctx.fillStyle='#271915';ctx.fillRect(0,0,SIZE,SIZE);
+      ctx.drawImage(copy,109,0,1036,1036);
+      ctx.fillStyle='#92603c';ctx.fillRect(0,1225,SIZE,29);
+      ctx.fillStyle='#d5a26c';ctx.fillRect(0,1225,SIZE,5);
+    }
+    for(const [i,art] of arts.entries()){
       const sprite = art.cloneNode(true);
       sprite.setAttribute('xmlns','http://www.w3.org/2000/svg');
       sprite.setAttribute('width','640'); sprite.setAttribute('height','460');
       const img=new Image();
       img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(sprite));
       await img.decode();
-      picture.getContext('2d').drawImage(img, 660, 326, 400, 288);
+      if(arts.length===1)ctx.drawImage(img,660,326,400,288);
+      else ctx.drawImage(img,(SIZE-arts.length*277)/2+i*277,1046,277,199);
     }
     setPostcard(picture);
     setDialog('share');
@@ -195,7 +209,13 @@ export default function PersonalShelf({ keeper, garden, books, shelf, onChange, 
       </button>
       <span>{count} из {SHELF_LIMIT}</span>
     </header>
-    <Bookcase {...{ keeper, garden, canvas, layout, selection, ready, report, select, move, arrivingId, onArrived }} scene={shelf.scene} selected={index}/>
+    {(pages.length>1||count===SHELF_LIMIT)&&<nav className="shelf-pages" aria-label="Книжные полки">
+      <button disabled={!page} aria-label="Предыдущая полка" onClick={()=>goPage(page-1)}><ArrowLeft/></button>
+      <span>Полка {page+1} из {pages.length}</span>
+      {page<pages.length-1?<button aria-label="Следующая полка" onClick={()=>goPage(page+1)}><ArrowRight/></button>:count===SHELF_LIMIT?<button onClick={createPage}>＋ Полка {pages.length+1}</button>:<span/>}
+    </nav>}
+    <Bookcase keeper={group?null:keeper} {...{ garden, canvas, layout, selection, ready, report, select, move, arrivingId, onArrived }} scene={shelf.scene} selected={index}/>
+    {group&&keeper&&<Group garden={garden}/>}
     <div className="shelf-tools">
       <div className="shelf-choices" role="group" aria-label="Оформление полки">
         <button aria-pressed={shelf.scene === 'oak'} onClick={() => save({ scene: 'oak' })}><Sun/> Тёплый дуб</button>
@@ -229,7 +249,7 @@ export default function PersonalShelf({ keeper, garden, books, shelf, onChange, 
     </div>
 
     {dialog === 'pick' && <ShelfDialog title="Выбрать книги" close={close}>
-      <ChooseBooks books={books} ids={ids} save={picked => { save({ ids: picked }); setSelectedId(null); }}/>
+      <ChooseBooks books={books.filter(book=>!elsewhere.has(book.id))} ids={ids} save={picked => { save({ ids: picked }); setSelectedId(null); }}/>
     </ShelfDialog>}
     {dialog === 'name' && <ShelfDialog title="Название полки" close={close}>
       <form onSubmit={event => {

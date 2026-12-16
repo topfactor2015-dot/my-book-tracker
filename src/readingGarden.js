@@ -22,6 +22,8 @@ export function validateGarden(garden) {
     if(!['snow','dragon','fly'].includes(id)||!rec)throw Error('Неизвестный хранитель');
     checkRecord(rec,id);
   }
+  const seats=garden.residents;
+  if(seats!==undefined&&(!Array.isArray(seats)||seats.length>4||new Set(seats).size!==seats.length||seats.some(id=>!['snow','fly','dragon','pumpkin'].includes(id)||!(id==='pumpkin'?garden:extra[id])?.memory)))throw Error('Ошибка домика хранителей');
   for(const key of ['resident','current']){
     const id=garden[key];
     if(id!=null && id!=='pumpkin' && !Object.hasOwn(extra,id))throw Error('Неизвестный хранитель');

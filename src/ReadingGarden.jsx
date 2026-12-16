@@ -110,8 +110,13 @@ function Memory({m}){
  return <div className="keeper-memory"><strong>Вырос {m.day.split('-').reverse().join('.')} · {m.pages} стр. за {m.days} дн.</strong>
  <p>{m.titles.join(' · ')}</p></div>
 }
+function seats(garden){return garden?.residents??(garden?.resident?[garden.resident]:[])}
 export function KeeperShelf({garden}){
- const ref=useRef(null),id=garden.resident,r=record(garden,id);
+ const ids=seats(garden);
+ return <div className={ids.length>1?'keeper-ledge':'keeper-single'}>{ids.map(id=><Seat key={id} {...{garden,id}}/>)}</div>
+}
+function Seat({garden,id}){
+ const ref=useRef(null),r=record(garden,id);
  if(!r?.memory)return null;
  return <><button type="button" className="keeper-seat" aria-label={'История — '+r.name} onClick={()=>ref.current.showModal()}>
  <Art id={id} stage={family[id][2].length-1} name={r.name} badge={r.badge} crown={r.crown} small/></button>
@@ -121,6 +126,13 @@ export default function ReadingGarden({garden,books,today,save,openShelf}){
  const season=Object.keys(family)[Math.floor(Number(today.slice(5,7))%12/3)];
  const [choice,choose]=useState(null);
  const id=choice||garden?.current||(garden?'pumpkin':season);
+ const residents=seats(garden);
+ const toggle=()=>{
+   const removing=residents.includes(id);
+   const next=removing?residents.filter(k=>k!==id):[...residents,id];
+   save({...patch(garden,id,{memory:r.memory||progress[id].memory}),residents:next,resident:next[0]??null});
+   if(!removing)openShelf();
+ };
  const progress=useMemo(()=>Object.fromEntries(Object.entries(family).map(([k,[,,stages]])=>{
    const r=record(garden,k);
    return [k,r && getGardenProgress(r,books,today,stages)]
@@ -142,13 +154,13 @@ export default function ReadingGarden({garden,books,today,save,openShelf}){
  <div className="keeper-home"><h3>Домик хранителей</h3><div>{Object.entries(family).map(([k,[label,time]])=>{
  const member=record(garden,k);
  return <button key={k} aria-pressed={id===k} onClick={()=>{choose(k);if(member)save({...garden,current:k})}}>
- <small>{time}{season===k?' ✦':''}</small>{member?.name||label}<small>{garden?.resident===k?'На полке':member?.memory?'Вырос':member?'Растёт':'Начать'}</small></button>
+ <small>{time}{season===k?' ✦':''}</small>{member?.name||label}<small>{residents.includes(k)?'На полке':member?.memory?'Вырос':member?'Растёт':k===season?'Начать':({snow:'С декабря',dragon:'С марта',fly:'С июня',pumpkin:'С сентября'})[k]}</small></button>
  })}</div></div>
- <Profile key={id+(r?.plantedAt||'')} {...{id,r,openShelf,start}} p={progress[id]} seated={garden?.resident===id}
- update={data=>save(patch(garden,id,data))} seat={()=>{save({...patch(garden,id,{memory:r.memory||progress[id].memory}),resident:garden.resident===id?null:id});if(garden.resident!==id)openShelf()}}/>
+ <Profile key={id+(r?.plantedAt||'')} {...{id,r,openShelf,start}} p={progress[id]} available={season===id} seated={residents.includes(id)}
+ update={data=>save(patch(garden,id,data))} seat={toggle}/>
  </section>
 }
-function Profile({id,r,p,update,seat,seated,start,openShelf}){
+function Profile({available,id,r,p,update,seat,seated,start,openShelf}){
  const [expanded,setExpanded]=useState(false);
  const [label,time,stages]=family[id];
  const name=r?.name||label;
@@ -162,13 +174,13 @@ function Profile({id,r,p,update,seat,seated,start,openShelf}){
  <div className={'garden-picture keeper-'+id}><Art {...{id,stage,name}} badge={r?.badge} crown={r?.crown}/><span className="garden-revision">{time} · {stages[stage].title}</span></div>
  <div className="garden-content"><p className="garden-eyebrow">Сад историй · {stage+1} / {stages.length}</p>
  <h2 id="garden-title">{name}</h2><p className="garden-description">{stages[stage].message}</p>
- {!r?<><button className="garden-primary" onClick={start}>{id==='pumpkin'?'Посадить семечко':id==='snow'?'Слепить Снежика':'Начать историю'}</button>
+ {!r&&!available?<p className="garden-note">Начало истории — {({snow:'1 декабря',dragon:'1 марта',fly:'1 июня',pumpkin:'1 сентября'})[id]}. Начатую историю можно продолжить в любое время.</p>:!r?<><button className="garden-primary" onClick={start}>{id==='pumpkin'?'Посадить семечко':id==='snow'?'Слепить Снежика':'Начать историю'}</button>
  <p className="garden-note">Новые страницы помогут всем начатым хранителям. Можно закончить в любом сезоне.</p></>:<>
  <div className="garden-counters"><span><strong>{p.pages}</strong> страниц</span><span><strong>{p.days}</strong> дней чтения</span></div>
  {next?<><progress aria-label="Рост хранителя" max="100" value={p.percent}/><p className="garden-next">Дальше — {next.title}. Осталось {Math.max(0,next.pages-p.pages)} стр.{next.days?' и '+Math.max(0,next.days-p.days)+' дн.':''}</p></>:<>
  <button className="garden-primary" onClick={seat}>{seated?'Вернуть в домик':'Поселить на книжной полке'}</button>
  {seated&&<button className="garden-secondary" onClick={openShelf}>Моя полка</button>}
- <p className="garden-note">На полке живёт один хранитель. Остальные остаются в домике.</p></>}
+ <p className="garden-note">Можно поселить всех четверых вместе. Места для книг останутся свободными.</p></>}
  <button type="button" className="garden-secondary" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?'Свернуть историю ↑':'История и стадии роста ↓'}</button>
  </>}
  </div></div>
