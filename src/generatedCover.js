@@ -1,11 +1,11 @@
-export async function generateCover(title, author) {
+export async function generateCover(title, author, annotation = '') {
   const endpoint = location.hostname === 'localhost' && location.protocol === 'https:'
     ? 'https://my-book-tracker-kappa.vercel.app/api/cover-generate'
     : '/api/cover-generate';
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title: title.trim().slice(0, 180) }),
+    body: JSON.stringify({ title: title.trim().slice(0, 180), annotation: String(annotation ?? '').trim().replace(/\s+/g, ' ').slice(0, 1200) }),
     signal: AbortSignal.timeout(30000),
   });
   const result = await response.json();
@@ -45,4 +45,5 @@ export async function generateCover(title, author) {
   ctx.fillText(author || '', 256, 719, 454);
   return canvas.toDataURL('image/jpeg', 0.86);
 }
+
 

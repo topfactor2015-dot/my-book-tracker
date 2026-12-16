@@ -593,15 +593,15 @@ export default function App() {
   };
 
   const handleGenerateCover = async () => {
-    const { id, title, author } = currentBook;
+    const { id, title, author, annotation } = currentBook;
     if (!title.trim()) return;
     const request = ++imageRequest.current;
     setImageBusy(true);
     setImageError('');
     try {
-      const coverUrl = await generateCover(title, author);
+      const coverUrl = await generateCover(title, author, annotation);
       if (request === imageRequest.current) {
-        setCurrentBook(book => book?.id === id && book.title === title && book.author === author
+        setCurrentBook(book => book?.id === id && book.title === title && book.author === author && book.annotation === annotation
           ? { ...book, coverUrl } : book);
       }
     } catch (error) {

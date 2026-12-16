@@ -23,11 +23,20 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Генерация обложек пока недоступна.' });
   }
 
-  const { title, style = 'vintage' } = req.body ?? {};
+  const { title, annotation, style = 'vintage' } = req.body ?? {};
   if (typeof title !== 'string' || !title.trim() || title.length > 180 || !Object.hasOwn(styles, style)) {
     return res.status(400).json({ error: 'Проверьте название книги и стиль обложки.' });
   }
 
+  const synopsis = typeof annotation === 'string'
+    ? annotation.trim().replace(/\s+/g, ' ').slice(0, 1200)
+    : '';
+  const subject = synopsis
+    ? 'Choose one concrete scene, setting, or visual motif from this synopsis. Capture its atmosphere and genre. Synopsis: ' + JSON.stringify(synopsis)
+    : 'Take visual inspiration from the meaning of the title: ' + JSON.stringify(title.trim());
+  const prompt = 'Full-bleed standalone illustration for a story titled ' + JSON.stringify(title.trim())
+    + '. ' + subject + '. Style: ' + styles[style]
+    + '. Edge-to-edge scenery. No book, cover layout, borders, signs, labels, letters, numbers, watermarks or typography anywhere.';
   const model = '@cf/black-forest-labs/flux-1-schnell';
   try {
     const response = await fetch(
@@ -36,8 +45,7 @@ export default async function handler(req, res) {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          prompt: 'Full-bleed standalone illustration of an imagined scene. Use the meaning of this phrase only as inspiration for the scene: "' + title.trim() +
-            '". ' + styles[style] + '. Edge-to-edge scenery. No book, cover layout, borders, posters, signs, labels, letters, numbers, watermarks or typography anywhere in the image.',
+          prompt: prompt.slice(0, 2048),
           steps: 4,
         }),
         signal: AbortSignal.timeout(24000),
