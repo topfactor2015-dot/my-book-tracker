@@ -92,3 +92,12 @@ export function removableBooks(books,shelfIds,plans){
      Object.keys(original).every(key=>b[key]===original[key]||(['tags','log'].includes(key)&&Array.isArray(b[key])&&!b[key].length));
  });
 }
+
+export function createBookCover(title, author) {
+ const name = String(title ?? '').trim().replace(/\s+/g, ' ');
+ if (!name) return '';
+ const byline = String(author ?? '').trim().replace(/\s+/g, ' ');
+ const hash = Array.from(name + '|' + byline).reduce((n, ch) => (Math.imul(n, 31) + ch.codePointAt(0)) >>> 0, 0);
+ const shorten = (value, max) => Array.from(value).length > max ? Array.from(value).slice(0, max - 1).join('') + '…' : value;
+ return jacket(shorten(name, 104), shorten(byline, 53), hash % 48);
+}

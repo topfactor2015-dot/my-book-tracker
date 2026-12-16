@@ -1,5 +1,5 @@
 import Welcome from './Welcome.jsx';
-import { removableBooks } from './starter.js';
+import { createBookCover, removableBooks } from './starter.js';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import IsbnLookup from './IsbnLookup.jsx';
 import SnapshotPanel, { useLibrarySnapshots } from './SnapshotPanel.jsx';
@@ -597,6 +597,7 @@ export default function App() {
     
     let updatedBook = { ...currentBook, author: canonicalAuthor(currentBook.author) };
     delete updatedBook.starter;
+    if (!updatedBook.coverUrl) updatedBook.coverUrl = createBookCover(updatedBook.title, updatedBook.author);
     const todayStr = getMoscowDateString(0);
     const existingBook = books.find(b => b.id === updatedBook.id);
     
@@ -2056,8 +2057,8 @@ export default function App() {
               <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
                 <div className="w-full sm:w-40 shrink-0 flex flex-col gap-2.5">
                   <div className="aspect-[2/3] bg-[var(--inset)] rounded-3xl border-2 border-dashed border-[var(--border-input)] overflow-hidden relative flex items-center justify-center group max-w-[160px] mx-auto sm:max-w-none w-full">
-                    {currentBook.coverUrl ? (
-                      <img src={currentBook.coverUrl} className="w-full h-full object-cover" alt="Cover" />
+                    {(currentBook.coverUrl || currentBook.title?.trim()) ? (
+                      <img src={currentBook.coverUrl || createBookCover(currentBook.title, canonicalAuthor(currentBook.author))} className="w-full h-full object-cover" alt={currentBook.coverUrl ? "Обложка книги" : "Автоматическая обложка"} />
                     ) : (
                       <span className="text-[var(--muted)] font-bold text-xs text-center px-4">Обложка</span>
                     )}
