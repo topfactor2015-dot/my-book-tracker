@@ -1,3 +1,4 @@
+import { generateCover } from './generatedCover.js';
 import Welcome from './Welcome.jsx';
 import { createBookCover, removableBooks } from './starter.js';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
@@ -586,6 +587,25 @@ export default function App() {
       }
     } catch (error) {
       if (request === imageRequest.current && currentBookRef.current?.id === bookId) setImageError(error.message);
+    } finally {
+      if (request === imageRequest.current) setImageBusy(false);
+    }
+  };
+
+  const handleGenerateCover = async () => {
+    const { id, title, author } = currentBook;
+    if (!title.trim()) return;
+    const request = ++imageRequest.current;
+    setImageBusy(true);
+    setImageError('');
+    try {
+      const coverUrl = await generateCover(title, author);
+      if (request === imageRequest.current) {
+        setCurrentBook(book => book?.id === id && book.title === title && book.author === author
+          ? { ...book, coverUrl } : book);
+      }
+    } catch (error) {
+      if (request === imageRequest.current) setImageError(error.message);
     } finally {
       if (request === imageRequest.current) setImageBusy(false);
     }
@@ -2072,6 +2092,9 @@ export default function App() {
                         });
                       }} className="bg-[var(--paper)] border border-[var(--border-input)] text-[var(--ink)] text-xs font-bold px-3 py-2 rounded-xl text-center w-full hover:bg-[var(--surface)] transition-colors">По ссылке</button>
                     </div>
+                  <button type="button" disabled={imageBusy || !currentBook.title?.trim()}
+                    className="mt-2 text-sm font-bold text-[var(--accent)] disabled:opacity-50"
+                    onClick={() => void handleGenerateCover()}>Создать обложку с ИИ</button>
                   <input type="file" id="cover-upload" accept="image/*" disabled={imageBusy} className="hidden" onChange={event => void handleImageUpload(event, 'coverUrl', 'cover')} />
                 </div>
 
