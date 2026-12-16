@@ -36,8 +36,8 @@ export default async function handler(req, res) {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          prompt: 'Vertical artwork for a book jacket, inspired by this title: "' + title.trim() +
-            '". ' + styles[style] + '. No lettering, no typography, no logo. Main illustration in the middle.',
+          prompt: 'Full-bleed standalone illustration of an imagined scene. Use the meaning of this phrase only as inspiration for the scene: "' + title.trim() +
+            '". ' + styles[style] + '. Edge-to-edge scenery. No book, cover layout, borders, posters, signs, labels, letters, numbers, watermarks or typography anywhere in the image.',
           steps: 4,
         }),
         signal: AbortSignal.timeout(24000),
@@ -58,5 +58,6 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: 'Сервис генерации не ответил. Попробуйте позже.' });
   }
 }
+
 
 
